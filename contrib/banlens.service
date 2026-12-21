@@ -1,0 +1,22 @@
+# Example systemd unit for banlens.
+# Install: sudo cp contrib/banlens.service /etc/systemd/system/ && sudo systemctl enable --now banlens
+[Unit]
+Description=banlens, explains fail2ban bans
+After=fail2ban.service
+Wants=fail2ban.service
+
+[Service]
+# Runs as root because fail2ban-client needs the fail2ban socket.
+# Add --allow-unban --audit-log /var/log/banlens-audit.log to enable unbanning.
+ExecStart=/usr/local/bin/banlens serve --listen 127.0.0.1:9191
+Restart=on-failure
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/run/fail2ban
+# ReadWritePaths=/var/log/banlens-audit.log
+
+[Install]
+WantedBy=multi-user.target

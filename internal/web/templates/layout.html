@@ -1,0 +1,27 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · banlens</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/static/favicon.svg" alt="" width="26" height="26"><span>ban<b>lens</b></span></a>
+  {{if .Demo}}<span class="pill demo">demo data</span>{{end}}
+  <form class="search" action="/ip" method="get" role="search">
+    <input name="q" placeholder="Why is this IP banned? Enter an IP…" aria-label="IP address" autocomplete="off" spellcheck="false">
+    <button type="submit">Explain</button>
+  </form>
+</header>
+<main>
+{{if .Flash}}<div class="flash">{{.Flash}}</div>{{end}}
+{{template "content" .}}
+</main>
+<footer>
+  banlens {{.Version}} · {{if .AllowUnban}}unban enabled{{else}}read only{{end}}{{if not .Generated.IsZero}} · updated {{clock .Generated}}{{end}}
+</footer>
+</body>
+</html>{{end}}

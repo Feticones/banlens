@@ -1,0 +1,65 @@
+{{define "content"}}
+<section class="stats">
+  <div class="stat"><span class="num">{{.Stats.ActiveBans}}</span><span class="lbl">banned right now</span></div>
+  <div class="stat"><span class="num">{{.Stats.Bans24h}}</span><span class="lbl">bans in 24h</span></div>
+  <div class="stat"><span class="num">{{.Stats.Failures24}}</span><span class="lbl">failures in 24h</span></div>
+  <div class="stat"><span class="num">{{.Stats.UniqueIPs}}</span><span class="lbl">IPs banned in 24h</span></div>
+  <div class="stat"><span class="num small">{{if .Stats.TopJail}}{{.Stats.TopJail}}{{else}}none{{end}}</span><span class="lbl">busiest jail</span></div>
+</section>
+
+<section class="card">
+  <h2>Banned right now</h2>
+  {{if .Active}}
+  <table>
+    <thead><tr><th>IP</th><th>Jail</th><th>Banned</th><th>Ends</th><th>Failures</th><th></th></tr></thead>
+    <tbody>
+    {{range .Active}}
+      <tr>
+        <td class="mono"><a href="/ip/{{pathesc .IP}}">{{.IP}}</a></td>
+        <td><span class="pill jail">{{.Jail}}</span></td>
+        <td title="{{stamp .Since}}">{{ago .Since}}</td>
+        <td>{{if .Until.IsZero}}<span class="muted">permanent or unknown</span>{{else}}<span title="{{stamp .Until}}">{{until .Until}}</span>{{end}}</td>
+        <td>{{.Failures}}</td>
+        <td class="right"><a class="btn ghost" href="/ip/{{pathesc .IP}}">Why?</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="empty">Nobody is banned right now.</p>{{end}}
+</section>
+
+<div class="grid2">
+<section class="card">
+  <h2>Jails</h2>
+  <table>
+    <thead><tr><th>Jail</th><th>Rule</th><th>Ban time</th><th>Banned</th><th>Watches</th></tr></thead>
+    <tbody>
+    {{range .Jails}}
+      <tr>
+        <td><span class="pill jail">{{.Name}}</span></td>
+        <td>{{if .MaxRetry}}{{.MaxRetry}} in {{dur .FindTime}}{{else}}<span class="muted">?</span>{{end}}</td>
+        <td>{{if .BanTime}}{{dur .BanTime}}{{else}}<span class="muted">?</span>{{end}}</td>
+        <td>{{len .Banned}} <span class="muted">/ {{.TotalBanned}} total</span></td>
+        <td class="mono small">{{if .LogPaths}}{{join .LogPaths " "}}{{else if .JournalMatches}}journal{{else}}<span class="muted">?</span>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Latest bans</h2>
+  {{if .Recent}}
+  <ul class="feed">
+  {{range .Recent}}
+    <li><span class="time" title="{{stamp .Time}}">{{ago .Time}}</span>
+      <a class="mono" href="/ip/{{pathesc .IP}}">{{.IP}}</a>
+      <span class="pill jail">{{.Jail}}</span>
+      {{if ne (printf "%s" .Kind) "Ban"}}<span class="pill kind {{lower .Kind}}">{{.Kind}}</span>{{end}}
+    </li>
+  {{end}}
+  </ul>
+  {{else}}<p class="empty">No bans in the fail2ban log.</p>{{end}}
+</section>
+</div>
+{{end}}

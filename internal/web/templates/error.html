@@ -1,0 +1,8 @@
+{{define "content"}}
+<section class="card error">
+  <h2>Something went wrong</h2>
+  <p class="mono">{{.Message}}</p>
+  <p class="muted">banlens needs to run <code>fail2ban-client</code> (usually as root) and read the fail2ban log. Try <code>banlens bans</code> on the command line for details, or start with <code>--demo</code> to try it without fail2ban.</p>
+  <p><a href="/">← back to overview</a></p>
+</section>
+{{end}}

@@ -1,0 +1,48 @@
+{{define "content"}}
+<h1 class="iphead"><span class="mono">{{.IP}}</span></h1>
+{{if not .Items}}
+<section class="card"><p class="empty">fail2ban has no record of {{.IP}} in the available logs. It was never caught by a filter, or the entries were rotated away.</p></section>
+{{end}}
+{{range .Items}}
+<section class="card explain {{if .Banned}}is-banned{{else if .Ignored}}is-ignored{{end}}">
+  <div class="explain-head">
+    <span class="pill jail">{{.Jail.Name}}</span>
+    {{if .Banned}}<span class="pill state banned">banned</span>{{else if .Ignored}}<span class="pill state ignored">ignored</span>{{else}}<span class="pill state free">not banned</span>{{end}}
+    {{if .Jail.MaxRetry}}<span class="rule">rule: {{.Jail.MaxRetry}} failures in {{dur .Jail.FindTime}} · ban {{dur .Jail.BanTime}}</span>{{end}}
+  </div>
+  <p class="summary">{{.Summary}}</p>
+
+  {{if and .Banned $.AllowUnban}}
+  <form class="unban" method="post" action="/unban">
+    <input type="hidden" name="token" value="{{$.Token}}">
+    <input type="hidden" name="jail" value="{{.Jail.Name}}">
+    <input type="hidden" name="ip" value="{{.IP}}">
+    <input name="note" placeholder="Note for the audit log, e.g. customer called, typo in password" maxlength="200">
+    <button type="submit" class="btn danger">Unban from {{.Jail.Name}}</button>
+  </form>
+  {{end}}
+
+  <div class="grid2">
+    <div>
+      <h3>Timeline</h3>
+      {{if .Timeline}}
+      <ol class="timeline">
+      {{range .Timeline}}
+        <li class="ev {{lower .Kind}}"><span class="time" title="{{stamp .Time}}">{{stamp .Time}}</span><span class="pill kind {{lower .Kind}}">{{.Kind}}</span>{{if and .Extra (ne (printf "%s" .Kind) "Found")}}<span class="muted small">{{.Extra}}</span>{{end}}</li>
+      {{end}}
+      </ol>
+      {{else}}<p class="empty">No events in the fail2ban log.</p>{{end}}
+    </div>
+    <div>
+      <h3>Evidence <span class="muted small">· lines in the watched logs that mention this IP</span></h3>
+      {{if .Evidence}}
+      <div class="evidence">
+      {{range .Evidence}}<div class="line"><span class="src" title="{{.Source}}">{{base .Source}}</span><code>{{highlight .Line $.IP}}</code></div>{{end}}
+      </div>
+      {{else}}<p class="empty">No matching lines found in {{if .Jail.LogPaths}}{{join .Jail.LogPaths ", "}}{{else}}the watched logs{{end}}.</p>{{end}}
+    </div>
+  </div>
+</section>
+{{end}}
+<p class="back"><a href="/">← back to overview</a> · <a href="/api/why/{{pathesc .IP}}">JSON</a></p>
+{{end}}
